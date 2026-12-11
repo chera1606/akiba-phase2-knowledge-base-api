@@ -1,0 +1,50 @@
+
+erDiagram
+    USERS ||--o{ DOCUMENTS : creates
+    CATEGORIES ||--o{ DOCUMENTS : contains
+    DOCUMENTS ||--o{ DOCUMENT_TAGS : has
+    TAGS ||--o{ DOCUMENT_TAGS : assigned_to
+
+    USERS {
+        INTEGER id PK
+        VARCHAR(120) full_name "NOT NULL"
+        VARCHAR(255) email UK "NOT NULL"
+        VARCHAR(255) password_hash "NOT NULL"
+        TIMESTAMPTZ created_at "NOT NULL"
+        TIMESTAMPTZ updated_at "NOT NULL"
+    }
+
+    CATEGORIES {
+        INTEGER id PK
+        VARCHAR(100) name UK "NOT NULL"
+        VARCHAR(120) slug UK "NOT NULL"
+        TEXT description
+        TIMESTAMPTZ created_at "NOT NULL"
+    }
+
+    DOCUMENTS {
+        INTEGER id PK
+        VARCHAR(200) title "NOT NULL"
+        VARCHAR(220) slug UK "NOT NULL"
+        TEXT summary
+        TEXT content "NOT NULL"
+        VARCHAR(20) status "CHECK: draft, published, archived"
+        INTEGER author_id FK "NOT NULL"
+        INTEGER category_id FK "NOT NULL"
+        TIMESTAMPTZ published_at
+        TIMESTAMPTZ created_at "NOT NULL"
+        TIMESTAMPTZ updated_at "NOT NULL"
+    }
+
+    TAGS {
+        INTEGER id PK
+        VARCHAR(50) name UK "NOT NULL"
+        VARCHAR(60) slug UK "NOT NULL"
+        TIMESTAMPTZ created_at "NOT NULL"
+    }
+
+    DOCUMENT_TAGS {
+        INTEGER document_id PK, FK
+        INTEGER tag_id PK, FK
+        TIMESTAMPTZ assigned_at "NOT NULL"
+    }
