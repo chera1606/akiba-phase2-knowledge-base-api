@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Base - {{ mode }}</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; color: #1f2937; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+        .nav a { padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; background: #e5e7eb; color: #111827; font-weight: 600; }
+        .nav a.active { background: #2563eb; color: #ffffff; }
+        .badge { display: inline-block; padding: 0.35rem 0.75rem; border-radius: 999px; font-weight: 700; margin-bottom: 1rem; }
+        .badge.warn { background: #fee2e2; color: #991b1b; }
+        .badge.ok { background: #dcfce7; color: #166534; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.75rem; text-align: left; font-size: 0.9rem; }
+        th { background: #f3f4f6; }
+        .tag { display: inline-block; background: #eff6ff; color: #1d4ed8; padding: 0.15rem 0.45rem; border-radius: 4px; margin-right: 0.25rem; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <h1>Knowledge Base Documents &mdash; {{ mode }}</h1>
+
+    <div class="nav">
+        <a href="{% url 'documents:unoptimized' %}" class="{% if not is_optimized %}active{% endif %}">Unoptimized View</a>
+        <a href="{% url 'documents:optimized' %}" class="{% if is_optimized %}active{% endif %}">Optimized View</a>
+        <a href="/admin/">Django Admin</a>
+    </div>
+
+    <div class="badge {% if is_optimized %}ok{% else %}warn{% endif %}">
+        SQL Queries Executed: {{ query_count }} (for {{ rows|length }} documents)
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Tags</th>
+                <th>Published</th>
+                <th>Views</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.title }}</td>
+                <td>{{ row.author }}</td>
+                <td>{{ row.category }}</td>
+                <td>
+                    {% for tag in row.tags %}
+                        <span class="tag">{{ tag }}</span>
+                    {% endfor %}
+                </td>
+                <td>{{ row.is_published|yesno:"Yes,No" }}</td>
+                <td>{{ row.views }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No documents found. Run <code>python manage.py seed_data</code> first.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
