@@ -1,3 +1,4 @@
+from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import connection
 from django.shortcuts import render
 from django.test.utils import CaptureQueriesContext
@@ -60,6 +61,53 @@ def document_list_optimized(request):
             "mode": "Optimized (select_related + prefetch_related)",
             "is_optimized": True,
             "query_count": len(queries),
+            "rows": rows,
+        },
+    )
+
+
+def document_search(request):
+    """Full-text search using PostgreSQL SearchVector, SearchQuery, and SearchRank."""
+    query = request.GET.get("q", "").strip()
+    rows = []
+    query_count = 0
+
+    if query:
+        search_vector = SearchVector("title", "body", config="english")
+        search_query = SearchQuery(query, config="english")
+
+        with CaptureQueriesContext(connection) as queries:
+            documents = list(
+                Document.objects.select_related("author", "category")
+                .prefetch_related("tags")
+                .annotate(
+                    search=search_vector,
+                    rank=SearchRank(search_vector, search_query),
+                )
+                .filter(search=search_query)
+                .order_by("-rank", "-created_at")[:50]
+            )
+            rows = [
+                {
+                    "title": doc.title,
+                    "author": doc.author.username,
+                    "category": doc.category.name if doc.category else "Uncategorized",
+                    "tags": [tag.name for tag in doc.tags.all()],
+                    "is_published": doc.is_published,
+                    "views": doc.views,
+                }
+                for doc in documents
+            ]
+        query_count = len(queries)
+
+    return render(
+        request,
+        "documents/document_list.html",
+        {
+            "mode": f"Full-Text Search: '{query}'" if query else "Full-Text Search",
+            "is_optimized": True,
+            "search_query": query,
+            "query_count": query_count,
             "rows": rows,
         },
     )

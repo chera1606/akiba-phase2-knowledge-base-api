@@ -23,9 +23,15 @@
 
     <div class="nav">
         <a href="{% url 'documents:unoptimized' %}" class="{% if not is_optimized %}active{% endif %}">Unoptimized View</a>
-        <a href="{% url 'documents:optimized' %}" class="{% if is_optimized %}active{% endif %}">Optimized View</a>
+        <a href="{% url 'documents:optimized' %}" class="{% if is_optimized and not search_query %}active{% endif %}">Optimized View</a>
+        <a href="{% url 'documents:search' %}" class="{% if search_query %}active{% endif %}">Full-Text Search</a>
         <a href="/admin/">Django Admin</a>
     </div>
+
+    <form action="{% url 'documents:search' %}" method="get" style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
+        <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search title & body (PostgreSQL FTS)..." style="padding: 0.5rem 0.75rem; width: 320px; border: 1px solid #d1d5db; border-radius: 6px;">
+        <button type="submit" style="padding: 0.5rem 1rem; border: none; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;">Search</button>
+    </form>
 
     <div class="badge {% if is_optimized %}ok{% else %}warn{% endif %}">
         SQL Queries Executed: {{ query_count }} (for {{ rows|length }} documents)

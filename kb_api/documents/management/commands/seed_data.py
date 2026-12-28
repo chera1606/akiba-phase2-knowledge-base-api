@@ -136,6 +136,8 @@ class Command(BaseCommand):
                     category=category,
                     is_published=is_published,
                     views=views,
+                    metadata={"source": "seed_data", "version": "1.0", "reading_time_min": random.randint(2, 12)},
+                    keywords=[category.name.lower(), "django", "knowledge-base"],
                 )
             )
 
