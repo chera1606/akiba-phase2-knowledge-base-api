@@ -26,14 +26,20 @@ class TagSerializer(serializers.ModelSerializer):
 
 
 class DocumentSerializer(serializers.ModelSerializer):
-    """Serializer for Document records with relationship handling."""
+    """Serializer for Document records with relationship handling and validation."""
 
+    title = serializers.CharField(max_length=200, allow_blank=True)
+    body = serializers.CharField(required=False, allow_blank=True, default="")
     author = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
     author_username = serializers.CharField(source="author.username", read_only=True)
     category = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.all(),
         required=False,
         allow_null=True,
+        error_messages={
+            "does_not_exist": "Selected category does not exist.",
+            "incorrect_type": "Category must be a valid category ID.",
+        },
     )
     category_name = serializers.CharField(
         source="category.name",
@@ -44,6 +50,10 @@ class DocumentSerializer(serializers.ModelSerializer):
         queryset=Tag.objects.all(),
         many=True,
         required=False,
+        error_messages={
+            "does_not_exist": "One or more selected tags do not exist.",
+            "incorrect_type": "Tags must be valid tag IDs.",
+        },
     )
     tag_names = serializers.SlugRelatedField(
         source="tags",
@@ -74,6 +84,33 @@ class DocumentSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "views", "created_at", "updated_at"]
+
+    def validate_title(self, value: str) -> str:
+        """Ensure title is not empty and has at least 5 characters."""
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Document title cannot be empty.")
+        if len(cleaned) < 5:
+            raise serializers.ValidationError(
+                "Document title must be at least 5 characters long."
+            )
+        return cleaned
+
+    def validate(self, attrs):
+        """Require a non-empty body when publishing a document."""
+        is_published = attrs.get(
+            "is_published",
+            getattr(self.instance, "is_published", False),
+        )
+        body = attrs.get(
+            "body",
+            getattr(self.instance, "body", ""),
+        )
+        if is_published and not (body or "").strip():
+            raise serializers.ValidationError(
+                {"body": "Document body is required when publishing."}
+            )
+        return attrs
 
     def create(self, validated_data):
         """Create a document, generating a unique slug from title if omitted."""
