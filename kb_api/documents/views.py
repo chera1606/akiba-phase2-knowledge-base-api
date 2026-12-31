@@ -2,8 +2,31 @@ from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import connection
 from django.shortcuts import render
 from django.test.utils import CaptureQueriesContext
+from rest_framework import viewsets
 
-from .models import Document
+from .models import Category, Document, Tag
+from .serializers import CategorySerializer, DocumentSerializer, TagSerializer
+
+
+class CategoryViewSet(viewsets.ModelViewSet):
+    """CRUD API endpoint for knowledge base categories."""
+
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+
+
+class TagViewSet(viewsets.ModelViewSet):
+    """CRUD API endpoint for document tags."""
+
+    queryset = Tag.objects.all()
+    serializer_class = TagSerializer
+
+
+class DocumentViewSet(viewsets.ModelViewSet):
+    """CRUD API endpoint for knowledge base documents."""
+
+    queryset = Document.objects.select_related("author", "category").prefetch_related("tags")
+    serializer_class = DocumentSerializer
 
 
 def document_list_unoptimized(request):

@@ -6,7 +6,7 @@ from django.views.generic import RedirectView
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="documents:optimized", permanent=False)),
     path("admin/", admin.site.urls),
-    path("documents/", include("documents.urls")),
+    path("", include("documents.urls")),
 ]
 
 if settings.DEBUG:
